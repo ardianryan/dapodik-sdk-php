@@ -88,8 +88,16 @@ class DapodikClient
     public function request(string $method, string $endpoint, array $queryParams = [], mixed $body = null): Collection
     {
         $cleanEndpoint = ltrim($endpoint, '/');
-        if (str_contains($cleanEndpoint, '..') || str_contains($cleanEndpoint, '\\')) {
-            throw new DapodikException("Endpoint tidak valid (path traversal detected)");
+        if (
+            $cleanEndpoint === '' ||
+            str_contains($cleanEndpoint, '..') ||
+            str_contains($cleanEndpoint, '\\') ||
+            str_contains($cleanEndpoint, '://') ||
+            str_contains($cleanEndpoint, '@') ||
+            str_starts_with($endpoint, '//') ||
+            preg_match('/[\r\n\0]/', $cleanEndpoint)
+        ) {
+            throw new DapodikException("Endpoint tidak valid");
         }
         $query = array_merge(['npsn' => $this->npsn], $queryParams);
 

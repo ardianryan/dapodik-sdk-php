@@ -6,6 +6,18 @@ Format changelog ini mengacu pada [Keep a Changelog](https://keepachangelog.com/
 
 ---
 
+## [1.1.1] - 2026-12-30
+
+### Keamanan (Security)
+- **Validasi ketat `$endpoint` pada `DapodikClient::request()`**: Menolak endpoint kosong, `..`, `\`, `://`, `@`, awalan `//`, dan karakter kontrol (`\r`, `\n`, `\0`) untuk mencegah SSRF serta kebocoran header `Authorization: Bearer` akibat resolusi URI absolut di Guzzle.
+- **Aktifkan kembali Composer advisory blocking**: Menghapus konfigurasi `policy.advisories.block: false` dari `composer.json`.
+
+### Diubah & Ditingkatkan
+- **Pembaruan Dependensi Composer**: Pembaruan lockfile (`guzzlehttp/guzzle` `7.19.2`, `laravel/framework` `12.78.0`, `phpunit/phpunit` `11.5.58`, serta paket `symfony/*` terkait) — **0 security advisories**.
+- Penambahan tes regresi `test_rejects_unsafe_endpoints` pada `tests/DapodikClientTest.php` (`12/12` tes lulus).
+
+---
+
 ## [1.1.0] - 2026-09-08
 
 ### Ditambahkan

@@ -198,4 +198,25 @@ class DapodikClientTest extends TestCase
         $res2 = $client->prasarana();
         $this->assertEquals('t-1', $res2->first()['id_tanah']);
     }
+
+    public function test_rejects_unsafe_endpoints()
+    {
+        $client = $this->createMockClient([]);
+
+        foreach ([
+            'https://evil.example/steal',
+            '//evil.example/steal',
+            'user@evil.example/steal',
+            '../secret',
+            'foo\\bar',
+            '',
+        ] as $badEndpoint) {
+            try {
+                $client->request('GET', $badEndpoint);
+                $this->fail("Expected DapodikException for unsafe endpoint: {$badEndpoint}");
+            } catch (DapodikException $e) {
+                $this->assertNotEmpty($e->getMessage());
+            }
+        }
+    }
 }

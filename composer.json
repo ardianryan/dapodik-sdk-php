@@ -66,12 +66,7 @@
   },
   "config": {
     "sort-packages": true,
-    "allow-plugins": {},
-    "policy": {
-      "advisories": {
-        "block": false
-      }
-    }
+    "allow-plugins": {}
   },
   "minimum-stability": "stable",
   "prefer-stable": true
