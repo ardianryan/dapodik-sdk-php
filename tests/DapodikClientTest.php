@@ -219,4 +219,21 @@ class DapodikClientTest extends TestCase
             }
         }
     }
+
+    public function test_post_nilai_batch_chunks_rows()
+    {
+        $ok = new Response(200, ['Content-Type' => 'application/json'], json_encode(['status' => 'success']));
+        $client = $this->createMockClient([$ok, $ok, $ok]);
+
+        $summary = $client->postNilaiBatch(
+            [['n' => 1], ['n' => 2], ['n' => 3], ['n' => 4], ['n' => 5]],
+            2,
+            ['semester_id' => '20261']
+        );
+
+        $this->assertEquals(5, $summary['total_rows']);
+        $this->assertEquals(3, $summary['chunks_total']);
+        $this->assertEquals(3, $summary['chunks_succeeded']);
+        $this->assertEquals(0, $summary['chunks_failed']);
+    }
 }

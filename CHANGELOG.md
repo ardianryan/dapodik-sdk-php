@@ -6,6 +6,13 @@ Format changelog ini mengacu pada [Keep a Changelog](https://keepachangelog.com/
 
 ---
 
+## [1.2.0] - 2026-12-31
+
+### Ditambahkan
+- **`postNilaiBatch()`**: Helper pengiriman nilai e-Rapor secara batch/chunked dengan Guzzle keep-alive connection reuse, auto-retry error sementara, dan callback progress.
+
+---
+
 ## [1.1.1] - 2026-12-30
 
 ### Keamanan (Security)

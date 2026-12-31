@@ -245,6 +245,88 @@ class DapodikClient
     }
 
     /**
+     * Mengirim Nilai Rapor secara batch/chunked menggunakan koneksi keep-alive Guzzle dengan auto-retry.
+     *
+     * @param array $rows Daftar baris nilai rapor
+     * @param int $chunkSize Ukuran batch per request (1..200, default 50)
+     * @param array $params Parameter tambahan seperti ['semester_id' => '20261']
+     * @param int $retries Jumlah retry untuk error sementara (0..5, default 2)
+     * @param callable|null $onProgress Callback (completedChunks, totalChunks, chunkIndex, ok)
+     * @return array Ringkasan hasil pengiriman batch
+     */
+    public function postNilaiBatch(
+        array $rows,
+        int $chunkSize = 50,
+        array $params = [],
+        int $retries = 2,
+        ?callable $onProgress = null
+    ): array {
+        $chunkSize = max(1, min($chunkSize, 200));
+        $retries = max(0, min($retries, 5));
+
+        if (empty($rows)) {
+            return [
+                'total_rows' => 0,
+                'chunk_size' => $chunkSize,
+                'chunks_total' => 0,
+                'chunks_succeeded' => 0,
+                'chunks_failed' => 0,
+                'errors' => [],
+            ];
+        }
+
+        $chunks = array_chunk(array_values($rows), $chunkSize);
+        $totalChunks = count($chunks);
+        $succeeded = 0;
+        $failed = 0;
+        $errors = [];
+
+        foreach ($chunks as $idx => $chunk) {
+            $ok = false;
+            $lastError = '';
+
+            for ($attempt = 0; $attempt <= $retries; $attempt++) {
+                try {
+                    $this->postNilai($chunk, $params);
+                    $ok = true;
+                    break;
+                } catch (DapodikAuthException $e) {
+                    $lastError = $e->getMessage();
+                    break;
+                } catch (DapodikException $e) {
+                    $lastError = $e->getMessage();
+                    if ($attempt < $retries) {
+                        usleep(($attempt + 1) * 300000);
+                    }
+                }
+            }
+
+            if ($ok) {
+                $succeeded++;
+            } else {
+                $failed++;
+                $errors[] = [
+                    'chunk_index' => $idx,
+                    'error' => $lastError,
+                ];
+            }
+
+            if ($onProgress !== null) {
+                $onProgress($idx + 1, $totalChunks, $idx, $ok);
+            }
+        }
+
+        return [
+            'total_rows' => count($rows),
+            'chunk_size' => $chunkSize,
+            'chunks_total' => $totalChunks,
+            'chunks_succeeded' => $succeeded,
+            'chunks_failed' => $failed,
+            'errors' => $errors,
+        ];
+    }
+
+    /**
      * Menarik seluruh data Peserta Didik secara otomatis dengan paging
      */
     public function fetchAllPesertaDidik(int $limit = 100, int $delayMs = 0, ?callable $onProgress = null): Collection
