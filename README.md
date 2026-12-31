@@ -186,6 +186,7 @@ echo "Total seluruh siswa: " . $semuaSiswa->count() . "\n";
 | **`/getMataPelajaran`** | `Dapodik::getMataPelajaran($params)`| `Dapodik::mataPelajaran()`| Referensi mata pelajaran nasional |
 | **`/getMatevNilai`** | `Dapodik::getMatevNilai($params)` | `Dapodik::matevNilai()` | Referensi mata evaluasi nilai |
 | **`/postNilai`** | `Dapodik::postNilai($body, $params)` | - | Pengiriman nilai rapor (HTTP POST) |
+| **`/postNilai` (Batch)** | `Dapodik::postNilaiBatch($rows, 50, $params, 2, $onProgress)` | - | Pengiriman nilai rapor cepat per chunk dengan keep-alive & retry |
 | **`/postMatevRapor`** | `Dapodik::postMatevRapor($body, $params)` | - | Pengiriman mata evaluasi (HTTP POST)|
 
 ---
